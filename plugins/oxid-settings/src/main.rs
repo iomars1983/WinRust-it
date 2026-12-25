@@ -333,11 +333,11 @@ impl Glass {
                 ui.space(8.0);
             }
             ui.heading("Oxid");
-            ui.secondary(t!("Liquid Glass для WinRust", "Liquid Glass for WinRust", tw: "適用於 WinRust 的液態玻璃"));
+            ui.secondary(t!("Liquid Glass для WinRust", "Liquid Glass for WinRust", tw: "適用於 WinRust 的液態玻璃", it: "Liquid Glass per WinRust"));
             ui.space(14.0);
-            nav_list(ui, &mut self.page, &[(Icon::Drop, t!("Оформление", "Appearance", tw: "外觀")), (Icon::Grid, t!("Док", "Dock", tw: "Dock")), (Icon::Home, t!("Пуск и часы", "Start & Clock", tw: "開始與時鐘"))]);
+            nav_list(ui, &mut self.page, &[(Icon::Drop, t!("Оформление", "Appearance", tw: "外觀", it: "Aspetto")), (Icon::Grid, t!("Док", "Dock", tw: "Dock", it: "Dock")), (Icon::Home, t!("Пуск и часы", "Start & Clock", tw: "開始與時鐘", it: "Start e orologio"))]);
             ui.space(10.0);
-            if ui.link(t!("Приветствие", "Welcome page", tw: "歡迎頁面")).clicked() {
+            if ui.link(t!("Приветствие", "Welcome page", tw: "歡迎頁面", it: "Pagina di benvenuto")).clicked() {
                 self.welcome = true;
             }
         });
@@ -367,89 +367,89 @@ impl Glass {
         Panel::new("main", content).padding(18.0).show(ctx, |ui| {
             ScrollArea::new().show(ui, |ui| match page {
                 0 => {
-                    section(ui, t!("Материал", "Material", tw: "材質"), |ui| {
+                    section(ui, t!("Материал", "Material", tw: "材質", it: "Materiale"), |ui| {
                         ui.spacing = 4.0;
                         SettingsRow::new("Liquid Glass").icon(Icon::Drop, Color::TEAL).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.liquid));
                         });
                         ui.separator();
-                        SettingsRow::new(t!("Тема", "Appearance", tw: "外觀")).icon(Icon::Moon, Color::PURPLE).show(ui, |ui| {
-                            ui.add(Segmented::new(&mut appearance, &[t!("Светлая", "Light", tw: "淺色"), t!("Тёмная", "Dark", tw: "深色"), t!("Авто", "Auto", tw: "自動")]).width(250.0));
+                        SettingsRow::new(t!("Тема", "Appearance", tw: "外觀", it: "Aspetto")).icon(Icon::Moon, Color::PURPLE).show(ui, |ui| {
+                            ui.add(Segmented::new(&mut appearance, &[t!("Светлая", "Light", tw: "淺色", it: "Chiaro"), t!("Тёмная", "Dark", tw: "深色", it: "Scuro"), t!("Авто", "Auto", tw: "自動", it: "Auto")]).width(250.0));
                         });
                         ui.separator();
-                        SettingsRow::new(t!("Оттенок", "Tint", tw: "色調")).icon(Icon::Layers, Color::INDIGO).show(ui, |ui| {
+                        SettingsRow::new(t!("Оттенок", "Tint", tw: "色調", it: "Tonalità")).icon(Icon::Layers, Color::INDIGO).show(ui, |ui| {
                             ui.add(Slider::new(&mut tint, 0.0..=1.0).width(200.0));
                         });
                         ui.separator();
-                        SettingsRow::new(t!("Прозрачность", "Clarity", tw: "清晰度")).icon(Icon::Eye, Color::BLUE).show(ui, |ui| {
+                        SettingsRow::new(t!("Прозрачность", "Clarity", tw: "清晰度", it: "Trasparenza")).icon(Icon::Eye, Color::BLUE).show(ui, |ui| {
                             ui.add(Slider::new(&mut clarity, 0.0..=1.0).width(200.0));
                         });
                         if cfg.liquid {
                             ui.separator();
-                            SettingsRow::new(t!("Обновление", "Refresh", tw: "更新頻率")).icon(Icon::Layers, Color::GREEN).show(ui, |ui| {
+                            SettingsRow::new(t!("Обновление", "Refresh", tw: "更新頻率", it: "Aggiornamento")).icon(Icon::Layers, Color::GREEN).show(ui, |ui| {
                                 const EVERY: [u8; 5] = [0, 1, 2, 5, 10];
                                 let was = EVERY.iter().rposition(|&s| s <= cfg.look).unwrap_or(0);
                                 let mut pick = was;
-                                ui.add(Segmented::new(&mut pick, &[t!("Выкл", "Off", tw: "關閉"), t!("1 с", "1 s", tw: "1 秒"), t!("2 с", "2 s", tw: "2 秒"), t!("5 с", "5 s", tw: "5 秒"), t!("10 с", "10 s", tw: "10 秒")]).width(280.0));
+                                ui.add(Segmented::new(&mut pick, &[t!("Выкл", "Off", tw: "關閉", it: "No"), t!("1 с", "1 s", tw: "1 秒", it: "1 s"), t!("2 с", "2 s", tw: "2 秒", it: "2 s"), t!("5 с", "5 s", tw: "5 秒", it: "5 s"), t!("10 с", "10 s", tw: "10 秒", it: "10 s")]).width(280.0));
                                 if pick != was {
                                     cfg.look = EVERY[pick];
                                 }
                             });
                             ui.caption(match cfg.look {
-                                0 => t!("Стекло обновляет фон только когда окно появляется, исчезает или двигается под доком.", "The glass looks at what is behind it only when a window comes, goes or moves under the dock.", tw: "僅在視窗於 Dock 下方開啟、關閉或移動時，液態玻璃才會更新背景。"),
-                                1 => t!("Стекло обновляет фон каждую секунду, пока под доком есть окно, плавно переходя к новому кадру. Больше всего нагружает процессор.", "The glass looks at what is behind it every second while a window lies under the dock, and blends each look into the next: it never stands still. Uses the most processor time.", tw: "當 Dock 下方有視窗時，液態玻璃每秒都會更新背景並平滑過渡至下一個畫面，始終保持動態。此模式耗用最多處理器資源。"),
-                                _ => t!("Как часто стекло обновляет фон, пока под доком есть окно. Каждый новый кадр плавно проявляется за секунду.", "How often the glass looks at what is behind it while a window lies under the dock. Each new look is blended in over a second.", tw: "當 Dock 下方有視窗時，液態玻璃更新背景的頻率。每次新畫面都會在 1 秒內平滑過渡。"),
+                                0 => t!("Стекло обновляет фон только когда окно появляется, исчезает или двигается под доком.", "The glass looks at what is behind it only when a window comes, goes or moves under the dock.", tw: "僅在視窗於 Dock 下方開啟、關閉或移動時，液態玻璃才會更新背景。", it: "Il vetro aggiorna lo sfondo solo quando una finestra compare, scompare o si sposta sotto il dock."),
+                                1 => t!("Стекло обновляет фон каждую секунду, пока под доком есть окно, плавно переходя к новому кадру. Больше всего нагружает процессор.", "The glass looks at what is behind it every second while a window lies under the dock, and blends each look into the next: it never stands still. Uses the most processor time.", tw: "當 Dock 下方有視窗時，液態玻璃每秒都會更新背景並平滑過渡至下一個畫面，始終保持動態。此模式耗用最多處理器資源。", it: "Se c’è una finestra sotto il dock, il vetro aggiorna lo sfondo ogni secondo con una transizione continua. È l’opzione che usa più CPU."),
+                                _ => t!("Как часто стекло обновляет фон, пока под доком есть окно. Каждый новый кадр плавно проявляется за секунду.", "How often the glass looks at what is behind it while a window lies under the dock. Each new look is blended in over a second.", tw: "當 Dock 下方有視窗時，液態玻璃更新背景的頻率。每次新畫面都會在 1 秒內平滑過渡。", it: "Frequenza di aggiornamento dello sfondo del vetro quando una finestra si trova sotto il dock. Ogni transizione dura un secondo."),
                             });
                         }
                     });
-                    section(ui, t!("Акцент", "Accent", tw: "強調色"), |ui| {
+                    section(ui, t!("Акцент", "Accent", tw: "強調色", it: "Colore principale"), |ui| {
                         ui.horizontal(|ui| swatches(ui, &mut accent));
                     });
-                    section(ui, t!("Шрифт", "Font", tw: "字型"), |ui| {
-                        ui.add(Segmented::new(&mut font, &["Inter", "Segoe UI Variable", "Segoe UI", t!("Другой", "Other", tw: "其他")]).fit());
+                    section(ui, t!("Шрифт", "Font", tw: "字型", it: "Carattere"), |ui| {
+                        ui.add(Segmented::new(&mut font, &["Inter", "Segoe UI Variable", "Segoe UI", t!("Другой", "Other", tw: "其他", it: "Altro")]).fit());
                         if font == 3 {
                             let name = st::custom_ui_font().unwrap_or_default();
                             if name.is_empty() {
-                                ui.caption(t!("Выберите шрифт в настройках WinRust (Персонализация → Оформление).", "Choose a custom font in WinRust Settings (Personalization → Appearance).", tw: "請在 WinRust 設定（個人化 → 外觀）中選擇自訂字型。"));
+                                ui.caption(t!("Выберите шрифт в настройках WinRust (Персонализация → Оформление).", "Choose a custom font in WinRust Settings (Personalization → Appearance).", tw: "請在 WinRust 設定（個人化 → 外觀）中選擇自訂字型。", it: "Scegli un carattere personalizzato nelle impostazioni di WinRust (Personalizzazione → Aspetto)."));
                             } else {
-                                let note = format!("{}: {name}", t!("Выбрано в настройках WinRust", "Selected in WinRust Settings", tw: "已於 WinRust 設定中選取"));
+                                let note = format!("{}: {name}", t!("Выбрано в настройках WinRust", "Selected in WinRust Settings", tw: "已於 WinRust 設定中選取", it: "Selezionato nelle impostazioni di WinRust"));
                                 ui.caption(&note);
                             }
                         } else {
-                            ui.caption(t!("Inter: открытый шрифт, наиболее близкий к шрифту macOS.", "Inter is the open font closest to the Mac's own.", tw: "Inter 是最接近 macOS 內建字型的開放字型。"));
+                            ui.caption(t!("Inter: открытый шрифт, наиболее близкий к шрифту macOS.", "Inter is the open font closest to the Mac's own.", tw: "Inter 是最接近 macOS 內建字型的開放字型。", it: "Inter è il carattere libero più simile a quello del Mac."));
                         }
                     });
                 }
                 1 => {
-                    section(ui, t!("Док", "Dock", tw: "Dock"), |ui| {
+                    section(ui, t!("Док", "Dock", tw: "Dock", it: "Dock"), |ui| {
                         ui.spacing = 4.0;
                         let mut height = st::nearest_size(&st::DOCK_HEIGHTS, cfg.dock as f32);
-                        SettingsRow::new(t!("Размер дока", "Dock size", tw: "Dock 大小")).icon(Icon::Window, Color::TEAL).show(ui, |ui| {
+                        SettingsRow::new(t!("Размер дока", "Dock size", tw: "Dock 大小", it: "Dimensioni del dock")).icon(Icon::Window, Color::TEAL).show(ui, |ui| {
                             ui.add(Segmented::new(&mut height, &["XS", "S", "M", "L", "XL"]).width(230.0));
                         });
                         cfg.dock = st::DOCK_HEIGHTS[height.min(4)];
                         ui.separator();
-                        SettingsRow::new(t!("Размер значков", "Icon size", tw: "圖示大小")).icon(Icon::Grid, Color::BLUE).show(ui, |ui| {
+                        SettingsRow::new(t!("Размер значков", "Icon size", tw: "圖示大小", it: "Dimensioni delle icone")).icon(Icon::Grid, Color::BLUE).show(ui, |ui| {
                             ui.add(Segmented::new(&mut icon, &["XS", "S", "M", "L", "XL"]).width(230.0));
                         });
-                        ui.caption(t!("Часы и значки состояния подстраиваются под высоту дока. У значков остаётся отступ сверху и снизу, поэтому на небольшом доке они меньше.", "The clock and the status symbols follow the dock size. An icon keeps a little air above and below, so a small dock holds a smaller icon.", tw: "時鐘與狀態符號會隨 Dock 大小調整。圖示上下會保留間距，因此較小的 Dock 會顯示較小的圖示。"));
+                        ui.caption(t!("Часы и значки состояния подстраиваются под высоту дока. У значков остаётся отступ сверху и снизу, поэтому на небольшом доке они меньше.", "The clock and the status symbols follow the dock size. An icon keeps a little air above and below, so a small dock holds a smaller icon.", tw: "時鐘與狀態符號會隨 Dock 大小調整。圖示上下會保留間距，因此較小的 Dock 會顯示較小的圖示。", it: "Orologio e simboli di stato si adattano al dock. Le icone mantengono un piccolo margine sopra e sotto e si riducono con il dock."));
                         ui.separator();
-                        SettingsRow::new(t!("Скругление", "Roundness", tw: "圓角")).icon(Icon::Window, Color::PURPLE).show(ui, |ui| {
+                        SettingsRow::new(t!("Скругление", "Roundness", tw: "圓角", it: "Arrotondamento")).icon(Icon::Window, Color::PURPLE).show(ui, |ui| {
                             ui.add(Slider::new(&mut round, 0.0..=1.0).width(200.0));
                         });
                     });
-                    section(ui, t!("Развёрнутые окна", "Maximized apps", tw: "最大化視窗"), |ui| {
+                    section(ui, t!("Развёрнутые окна", "Maximized apps", tw: "最大化視窗", it: "App ingrandite"), |ui| {
                         ui.spacing = 4.0;
-                        ui.add(Segmented::new(&mut fill, &[t!("Над доком", "With the dock below", tw: "停留在 Dock 上方"), t!("Во весь экран", "Full screen", tw: "全螢幕")]).fit());
-                        ui.caption(if fill == 1 { t!("Развёрнутые окна занимают весь экран. Выбранные ниже приложения останавливаются над доком.", "Maximized apps take the whole screen. The apps switched on below keep the dock under them instead.", tw: "最大化視窗會佔滿整個螢幕。下方開啟的應用程式則會改為停留在 Dock 上方。") } else { t!("Развёрнутые окна останавливаются над доком. Выбранные ниже приложения занимают весь экран.", "Maximized apps stop above the dock. The apps switched on below take the whole screen instead.", tw: "最大化視窗會停留在 Dock 上方。下方開啟的應用程式則會改為佔滿整個螢幕。") });
+                        ui.add(Segmented::new(&mut fill, &[t!("Над доком", "With the dock below", tw: "停留在 Dock 上方", it: "Con il dock sotto"), t!("Во весь экран", "Full screen", tw: "全螢幕", it: "Schermo intero")]).fit());
+                        ui.caption(if fill == 1 { t!("Развёрнутые окна занимают весь экран. Выбранные ниже приложения останавливаются над доком.", "Maximized apps take the whole screen. The apps switched on below keep the dock under them instead.", tw: "最大化視窗會佔滿整個螢幕。下方開啟的應用程式則會改為停留在 Dock 上方。", it: "Le app ingrandite occupano tutto lo schermo. Quelle attivate qui sotto lasciano spazio al dock.") } else { t!("Развёрнутые окна останавливаются над доком. Выбранные ниже приложения занимают весь экран.", "Maximized apps stop above the dock. The apps switched on below take the whole screen instead.", tw: "最大化視窗會停留在 Dock 上方。下方開啟的應用程式則會改為佔滿整個螢幕。", it: "Le app ingrandite si fermano sopra il dock. Quelle attivate qui sotto occupano tutto lo schermo.") });
                         ui.separator();
-                        SettingsRow::new(t!("Док поверх полноэкранного окна", "Dock over a full-screen app", tw: "全螢幕視窗上的 Dock")).icon(Icon::Eye, Color::TEAL).show(ui, |ui| {
-                            ui.add(Segmented::new(&mut float, &[t!("Выступ", "Notch", tw: "底座"), t!("Скрыт", "Hides", tw: "隱藏"), t!("Поверх", "Stays", tw: "保持顯示")]).width(280.0));
+                        SettingsRow::new(t!("Док поверх полноэкранного окна", "Dock over a full-screen app", tw: "全螢幕視窗上的 Dock", it: "Dock sopra le app a schermo intero")).icon(Icon::Eye, Color::TEAL).show(ui, |ui| {
+                            ui.add(Segmented::new(&mut float, &[t!("Выступ", "Notch", tw: "底座", it: "Tacca"), t!("Скрыт", "Hides", tw: "隱藏", it: "Si nasconde"), t!("Поверх", "Stays", tw: "保持顯示", it: "Resta visibile")]).width(280.0));
                         });
                         ui.caption(match float {
-                            0 => t!("Док сворачивается в компактный выступ у нижнего края с запущенными приложениями и часами. Наведите на него, чтобы поднять док.", "The dock folds into a small notch on the bottom edge with the running apps and the clock. It stands up when you point at it.", tw: "Dock 會收合為螢幕底部的精簡底座，顯示執行中的應用程式與時鐘。將游標移至上方即可展開 Dock。"),
-                            1 => t!("Док полностью скрывается, пока курсор не коснётся нижнего края экрана.", "The dock hides completely until the pointer reaches the bottom edge of the screen.", tw: "Dock 會完全隱藏，直到游標移至螢幕底部邊緣時才顯示。"),
-                            _ => t!("Док остаётся видимым поверх полноэкранных приложений.", "The dock stays visible over full-screen apps.", tw: "Dock 會持續顯示於全螢幕應用程式上方。"),
+                            0 => t!("Док сворачивается в компактный выступ у нижнего края с запущенными приложениями и часами. Наведите на него, чтобы поднять док.", "The dock folds into a small notch on the bottom edge with the running apps and the clock. It stands up when you point at it.", tw: "Dock 會收合為螢幕底部的精簡底座，顯示執行中的應用程式與時鐘。將游標移至上方即可展開 Dock。", it: "Il dock si riduce a una tacca sul bordo inferiore con le app aperte e l’orologio. Passaci sopra con il puntatore per espanderlo."),
+                            1 => t!("Док полностью скрывается, пока курсор не коснётся нижнего края экрана.", "The dock hides completely until the pointer reaches the bottom edge of the screen.", tw: "Dock 會完全隱藏，直到游標移至螢幕底部邊緣時才顯示。", it: "Il dock si nasconde finché il puntatore non raggiunge il bordo inferiore dello schermo."),
+                            _ => t!("Док остаётся видимым поверх полноэкранных приложений.", "The dock stays visible over full-screen apps.", tw: "Dock 會持續顯示於全螢幕應用程式上方。", it: "Il dock resta visibile sopra le app a schermo intero."),
                         });
                         for (exe, name) in &offer {
                             ui.separator();
@@ -462,64 +462,64 @@ impl Glass {
                             }
                         }
                     });
-                    section(ui, t!("На доке", "On the dock", tw: "Dock 項目"), |ui| {
+                    section(ui, t!("На доке", "On the dock", tw: "Dock 項目", it: "Sul dock"), |ui| {
                         ui.spacing = 4.0;
-                        SettingsRow::new(t!("Поиск", "Search", tw: "搜尋")).icon(Icon::Search, Color::ORANGE).show(ui, |ui| {
-                            ui.add(Segmented::new(&mut search, &[t!("Выкл", "Off", tw: "關閉"), t!("Значок", "Icon", tw: "圖示"), t!("Поле", "Pill", tw: "搜尋列")]).width(240.0));
+                        SettingsRow::new(t!("Поиск", "Search", tw: "搜尋", it: "Cerca")).icon(Icon::Search, Color::ORANGE).show(ui, |ui| {
+                            ui.add(Segmented::new(&mut search, &[t!("Выкл", "Off", tw: "關閉", it: "No"), t!("Значок", "Icon", tw: "圖示", it: "Icona"), t!("Поле", "Pill", tw: "搜尋列", it: "Campo")]).width(240.0));
                         });
                         ui.separator();
-                        SettingsRow::new(t!("Представление задач и рабочие столы", "Task View and desktops", tw: "工作檢視與虛擬桌面")).icon(Icon::Layers, Color::INDIGO).show(ui, |ui| {
+                        SettingsRow::new(t!("Представление задач и рабочие столы", "Task View and desktops", tw: "工作檢視與虛擬桌面", it: "Visualizzazione attività e desktop")).icon(Icon::Layers, Color::INDIGO).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.taskview));
                         });
                         ui.separator();
-                        SettingsRow::new(t!("Уведомления", "Notifications", tw: "通知")).icon(Icon::Bell, Color::RED).show(ui, |ui| {
+                        SettingsRow::new(t!("Уведомления", "Notifications", tw: "通知", it: "Notifiche")).icon(Icon::Bell, Color::RED).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.bell));
                         });
                         ui.separator();
-                        SettingsRow::new(t!("Индикаторы запущенных приложений", "Show running apps", tw: "顯示執行中的應用程式指示點")).icon(Icon::Flash, Color::GREEN).show(ui, |ui| {
+                        SettingsRow::new(t!("Индикаторы запущенных приложений", "Show running apps", tw: "顯示執行中的應用程式指示點", it: "Mostra app in esecuzione")).icon(Icon::Flash, Color::GREEN).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.dots));
                         });
                     });
                 }
                 _ => {
-                    section(ui, t!("Пуск", "Start", tw: "開始"), |ui| {
+                    section(ui, t!("Пуск", "Start", tw: "開始", it: "Start"), |ui| {
                         ui.spacing = 4.0;
-                        SettingsRow::new(t!("Быстрый доступ", "Quick access", tw: "快速存取")).icon(Icon::Star, Color::YELLOW).show(ui, |ui| {
+                        SettingsRow::new(t!("Быстрый доступ", "Quick access", tw: "快速存取", it: "Accesso rapido")).icon(Icon::Star, Color::YELLOW).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.favorites));
                         });
                         if cfg.favorites {
-                            SettingsRow::new(t!("Строки", "Rows", tw: "列數")).show(ui, |ui| {
+                            SettingsRow::new(t!("Строки", "Rows", tw: "列數", it: "Righe")).show(ui, |ui| {
                                 let mut rows = (cfg.rows as usize).clamp(1, 4) - 1;
                                 ui.add(Segmented::new(&mut rows, &["1", "2", "3", "4"]).width(200.0));
                                 cfg.rows = rows as u8 + 1;
                             });
-                            SettingsRow::new(t!("Заполнять часто открываемыми приложениями", "Fill up with the apps you open most", tw: "以最常使用的應用程式填滿")).show(ui, |ui| {
+                            SettingsRow::new(t!("Заполнять часто открываемыми приложениями", "Fill up with the apps you open most", tw: "以最常使用的應用程式填滿", it: "Riempi gli spazi con le app più usate")).show(ui, |ui| {
                                 ui.add(Toggle::new(&mut cfg.mostused));
                             });
                         }
                         ui.caption(if cfg.mostused {
-                            t!("По шесть приложений в строке: закреплённые в Пуске, затем часто открываемые. Если закреплено больше, добавляется строка. Правый клик по плитке закрепляет или открепляет её.", "Six apps a row: the ones pinned to Start, then the ones you open most. More pins than the rows hold add a row. Right-click a tile to pin it or take it off.", tw: "每列顯示六個應用程式：先顯示釘選至「開始」的項目，再顯示最常使用的項目。若釘選數量超過列數上限會自動增加一列。在磚塊上按右鍵可釘選或取消釘選。")
+                            t!("По шесть приложений в строке: закреплённые в Пуске, затем часто открываемые. Если закреплено больше, добавляется строка. Правый клик по плитке закрепляет или открепляет её.", "Six apps a row: the ones pinned to Start, then the ones you open most. More pins than the rows hold add a row. Right-click a tile to pin it or take it off.", tw: "每列顯示六個應用程式：先顯示釘選至「開始」的項目，再顯示最常使用的項目。若釘選數量超過列數上限會自動增加一列。在磚塊上按右鍵可釘選或取消釘選。", it: "Sei app per riga. Prima quelle aggiunte a Start, poi le più usate. Se serve, verrà aggiunta una riga. Fai clic destro su un riquadro per aggiungerlo o rimuoverlo.")
                         } else {
-                            t!("По шесть приложений в строке: только закреплённые в Пуске. Если закреплено больше, добавляется строка. Правый клик по приложению в списке закрепляет его.", "Six apps a row: only the ones pinned to Start. More pins than the rows hold add a row. Right-click an app in the list to pin it.", tw: "每列顯示六個應用程式：僅顯示釘選至「開始」的項目。若釘選數量超過列數上限會自動增加一列。在清單中的應用程式按右鍵即可釘選。")
+                            t!("По шесть приложений в строке: только закреплённые в Пуске. Если закреплено больше, добавляется строка. Правый клик по приложению в списке закрепляет его.", "Six apps a row: only the ones pinned to Start. More pins than the rows hold add a row. Right-click an app in the list to pin it.", tw: "每列顯示六個應用程式：僅顯示釘選至「開始」的項目。若釘選數量超過列數上限會自動增加一列。在清單中的應用程式按右鍵即可釘選。", it: "Sei app per riga, solo quelle aggiunte a Start. Se serve, verrà aggiunta una riga. Fai clic destro su un’app nell’elenco per aggiungerla.")
                         });
                     });
-                    section(ui, t!("Список приложений", "App list", tw: "應用程式清單"), |ui| {
+                    section(ui, t!("Список приложений", "App list", tw: "應用程式清單", it: "Elenco app"), |ui| {
                         ui.spacing = 4.0;
-                        SettingsRow::new(t!("Недавние приложения сверху", "Recent apps first", tw: "優先顯示最近使用的應用程式")).icon(Icon::Layers, Color::BLUE).show(ui, |ui| {
+                        SettingsRow::new(t!("Недавние приложения сверху", "Recent apps first", tw: "優先顯示最近使用的應用程式", it: "Prima le app recenti")).icon(Icon::Layers, Color::BLUE).show(ui, |ui| {
                             let mut pick = match cfg.recent { 0 => 0, 1..=4 => 1, 5..=6 => 2, _ => 3 };
-                            ui.add(Segmented::new(&mut pick, &[t!("Выкл", "Off", tw: "關閉"), "4", "6", "8"]).width(200.0));
+                            ui.add(Segmented::new(&mut pick, &[t!("Выкл", "Off", tw: "關閉", it: "No"), "4", "6", "8"]).width(200.0));
                             cfg.recent = [0, 4, 6, 8][pick];
                         });
-                        ui.caption(if cfg.recent == 0 { t!("Список идёт по алфавиту.", "The list runs from A to Z.", tw: "清單會依字母順序排列。") } else { t!("Сначала идут недавно установленные приложения (пока вы их не откроете), затем последние открытые. Остальные по алфавиту.", "Apps you just installed lead the list until you open them, then the ones you used last. The rest follows from A to Z.", tw: "剛安裝的應用程式會排在最前面（直到開啟為止），其次是最近使用的項目，其餘則依字母順序排列。") });
+                        ui.caption(if cfg.recent == 0 { t!("Список идёт по алфавиту.", "The list runs from A to Z.", tw: "清單會依字母順序排列。", it: "L’elenco va dalla A alla Z.") } else { t!("Сначала идут недавно установленные приложения (пока вы их не откроете), затем последние открытые. Остальные по алфавиту.", "Apps you just installed lead the list until you open them, then the ones you used last. The rest follows from A to Z.", tw: "剛安裝的應用程式會排在最前面（直到開啟為止），其次是最近使用的項目，其餘則依字母順序排列。", it: "Le app appena installate restano in cima fino alla prima apertura. Seguono le più recenti e le altre in ordine alfabetico.") });
                         ui.separator();
-                        SettingsRow::new(t!("Магазин модов", "Mod store", tw: "模組商店")).icon(Icon::Download, Color::PURPLE).show(ui, |ui| {
+                        SettingsRow::new(t!("Магазин модов", "Mod store", tw: "模組商店", it: "Store delle mod")).icon(Icon::Download, Color::PURPLE).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.store));
                         });
-                        ui.caption(t!("Строка магазина модов WinRust вверху меню Пуск. Требует поиск WinRust.", "A row for WinRust's mod store at the top of Start. It needs WinRust's search.", tw: "在「開始」頂端顯示 WinRust 模組商店列。需搭配 WinRust 搜尋使用。"));
+                        ui.caption(t!("Строка магазина модов WinRust вверху меню Пуск. Требует поиск WinRust.", "A row for WinRust's mod store at the top of Start. It needs WinRust's search.", tw: "在「開始」頂端顯示 WinRust 模組商店列。需搭配 WinRust 搜尋使用。", it: "Una riga in cima a Start per lo store delle mod di WinRust. Richiede la ricerca di WinRust."));
                     });
-                    section(ui, t!("Боковой список", "Side list", tw: "側邊清單"), |ui| {
+                    section(ui, t!("Боковой список", "Side list", tw: "側邊清單", it: "Elenco laterale"), |ui| {
                         ui.spacing = 4.0;
-                        SettingsRow::new(t!("Папки и инструменты рядом со списком", "Places and tools beside the list", tw: "清單旁的資料夾與工具")).icon(Icon::Folder, Color::TEAL).show(ui, |ui| {
+                        SettingsRow::new(t!("Папки и инструменты рядом со списком", "Places and tools beside the list", tw: "清單旁的資料夾與工具", it: "Percorsi e strumenti accanto all’elenco")).icon(Icon::Folder, Color::TEAL).show(ui, |ui| {
                             let mut on = cfg.links != 0;
                             ui.add(Toggle::new(&mut on));
                             if on != (cfg.links != 0) {
@@ -537,12 +537,12 @@ impl Glass {
                                 }
                             });
                             cfg.links = links;
-                            ui.caption(t!("Показываются в этом порядке. В Пуске помещается десять пунктов. Во время ввода их заменяют результаты поиска.", "Shown in this order. Start has room for ten. Search results take their place while you type.", tw: "依此順序顯示。「開始」最多可容納十個項目，輸入時會由搜尋結果取代。"));
+                            ui.caption(t!("Показываются в этом порядке. В Пуске помещается десять пунктов. Во время ввода их заменяют результаты поиска.", "Shown in this order. Start has room for ten. Search results take their place while you type.", tw: "依此順序顯示。「開始」最多可容納十個項目，輸入時會由搜尋結果取代。", it: "Start mostra fino a dieci voci in quest’ordine. Mentre digiti, i risultati della ricerca prendono il loro posto."));
                         }
                     });
-                    section(ui, t!("Часы", "Clock", tw: "時鐘"), |ui| {
+                    section(ui, t!("Часы", "Clock", tw: "時鐘", it: "Orologio"), |ui| {
                         ui.spacing = 4.0;
-                        SettingsRow::new(t!("Показывать секунды", "Show seconds", tw: "顯示秒數")).icon(Icon::Calendar, Color::RED).show(ui, |ui| {
+                        SettingsRow::new(t!("Показывать секунды", "Show seconds", tw: "顯示秒數", it: "Mostra secondi")).icon(Icon::Calendar, Color::RED).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.seconds));
                         });
                     });

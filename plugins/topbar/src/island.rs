@@ -486,7 +486,7 @@ unsafe fn watch(t: u64) {
         let rang = s.timer_end != 0 && t >= s.timer_end;
         if rang {
             s.timer_end = 0;
-            s.flash(G_TIMER, t!("Таймер закончился", "Timer finished", tw: "計時器時間到").to_string(), -1, 6000);
+            s.flash(G_TIMER, t!("Таймер закончился", "Timer finished", tw: "計時器時間到", it: "Timer scaduto").to_string(), -1, 6000);
         }
         rang
     });
@@ -515,7 +515,7 @@ unsafe fn watch(t: u64) {
                 s.out = name;
             } else if s.vol.is_some_and(|old| old != v) && !open {
                 if v.1 {
-                    s.flash(G_MUTE, t!("Без звука", "Muted", tw: "已靜音").to_string(), -1, 1600);
+                    s.flash(G_MUTE, t!("Без звука", "Muted", tw: "已靜音", it: "Audio disattivato").to_string(), -1, 1600);
                 } else {
                     s.flash(vol_glyph(v.0), String::new(), v.0, 1600);
                 }
@@ -524,7 +524,7 @@ unsafe fn watch(t: u64) {
         }
         let plugged = pct >= 0 && s.ac.is_some_and(|a| a != ac);
         if plugged && !open {
-            let what = if ac { t!("Заряжается", "Charging", tw: "充電中") } else { t!("От батареи", "On battery", tw: "使用電池") };
+            let what = if ac { t!("Заряжается", "Charging", tw: "充電中", it: "In carica") } else { t!("От батареи", "On battery", tw: "使用電池", it: "A batteria") };
             s.flash(if ac { "\u{E83E}" } else { "\u{E83F}" }, format!("{what} {pct}%"), -1, 2400);
         }
         if pct >= 0 {
@@ -684,11 +684,11 @@ unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>) {
         // what the button under the pointer does, in the place of the second line
         let label: Option<String> = match hot {
             Some(Btn::Seek) => m.filter(|m| m.len > 0).map(|m| format!("{} / {}", mmss(pos_now(m)), mmss(m.len))),
-            Some(Btn::Mute) => Some(if muted { t!("Включить звук", "Unmute", tw: "取消靜音") } else { t!("Выключить звук", "Mute", tw: "靜音") }.to_string()),
-            Some(Btn::Output) => Some(OUTPUT_NAME.with_borrow(|n| if n.is_empty() { t!("Устройство звука", "Sound output", tw: "音效輸出").to_string() } else { n.clone() })),
-            Some(Btn::Shot) => Some(t!("Снимок экрана", "Screenshot", tw: "截圖").to_string()),
-            Some(Btn::Timer) if timer => Some(t!("+5 мин, правый клик — стоп", "+5 min, right click stops", tw: "+5 分鐘，按右鍵停止").to_string()),
-            Some(Btn::Timer) => Some(t!("Таймер: 5 мин", "Timer: 5 min", tw: "計時器：5 分鐘").to_string()),
+            Some(Btn::Mute) => Some(if muted { t!("Включить звук", "Unmute", tw: "取消靜音", it: "Riattiva audio") } else { t!("Выключить звук", "Mute", tw: "靜音", it: "Disattiva audio") }.to_string()),
+            Some(Btn::Output) => Some(OUTPUT_NAME.with_borrow(|n| if n.is_empty() { t!("Устройство звука", "Sound output", tw: "音效輸出", it: "Uscita audio").to_string() } else { n.clone() })),
+            Some(Btn::Shot) => Some(t!("Снимок экрана", "Screenshot", tw: "截圖", it: "Cattura schermo").to_string()),
+            Some(Btn::Timer) if timer => Some(t!("+5 мин, правый клик — стоп", "+5 min, right click stops", tw: "+5 分鐘，按右鍵停止", it: "+5 min, clic destro per fermare").to_string()),
+            Some(Btn::Timer) => Some(t!("Таймер: 5 мин", "Timer: 5 min", tw: "計時器：5 分鐘", it: "Timer: 5 min").to_string()),
             _ => None,
         };
         match m {
@@ -700,7 +700,7 @@ unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>) {
                 text(dc, G_NOTE, art, accent, DT_CENTER);
                 let right = w - sc(if m.playing { 44 } else { 16 });
                 SelectObject(dc, fonts.title);
-                let title = if m.title.is_empty() { t!("Без названия", "Untitled", ja: "タイトルなし", pt: "Sem título", zh: "无标题", es: "Sin título", de: "Ohne Titel", fr: "Sans titre", tr: "Başlıksız", tw: "未命名") } else { &m.title };
+                let title = if m.title.is_empty() { t!("Без названия", "Untitled", ja: "タイトルなし", pt: "Sem título", zh: "无标题", es: "Sin título", de: "Ohne Titel", fr: "Sans titre", tr: "Başlıksız", tw: "未命名", it: "Senza titolo") } else { &m.title };
                 text(dc, title, RECT { left: sc(60), top: y(12), right, bottom: y(31) }, white, DT_LEFT);
                 SelectObject(dc, fonts.small);
                 text(dc, label.as_deref().unwrap_or(&m.artist), RECT { left: sc(60), top: y(31), right, bottom: y(47) }, dim, DT_LEFT);
@@ -1134,7 +1134,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
         }
         WM_CAPS => {
             if hud_on() {
-                ST.with_borrow_mut(|s| s.flash(G_KEYS, if wp == 1 { t!("Caps Lock включён", "Caps Lock on", tw: "Caps Lock 已開啟") } else { t!("Caps Lock выключен", "Caps Lock off", tw: "Caps Lock 已關閉") }.to_string(), -1, 1500));
+                ST.with_borrow_mut(|s| s.flash(G_KEYS, if wp == 1 { t!("Caps Lock включён", "Caps Lock on", tw: "Caps Lock 已開啟", it: "Bloc Maiusc attivo") } else { t!("Caps Lock выключен", "Caps Lock off", tw: "Caps Lock 已關閉", it: "Bloc Maiusc disattivato") }.to_string(), -1, 1500));
                 SetTimer(h, TIMER, FRAME_MS, None);
             }
             0

@@ -158,7 +158,7 @@ fn modified(e: HWND) -> bool {
 }
 
 fn name(d: &Doc) -> String {
-    d.path.as_ref().and_then(|p| p.file_name()).map_or_else(|| t!("Без имени", "Untitled", tw: "未命名").into(), |n| n.to_string_lossy().into_owned())
+    d.path.as_ref().and_then(|p| p.file_name()).map_or_else(|| t!("Без имени", "Untitled", tw: "未命名", it: "Senza titolo").into(), |n| n.to_string_lossy().into_owned())
 }
 
 fn titles() {
@@ -170,7 +170,7 @@ fn titles() {
         }
     }
     let d = doc();
-    let title = format!("{}{} — {}", if modified(d.edit as HWND) { "*" } else { "" }, name(&d), t!("Блокнот", "Notepad", tw: "記事本"));
+    let title = format!("{}{} — {}", if modified(d.edit as HWND) { "*" } else { "" }, name(&d), t!("Блокнот", "Notepad", tw: "記事本", it: "Blocco note"));
     set_text(main_h(), &title);
     status_redraw();
 }
@@ -244,7 +244,7 @@ fn status_parts() -> Option<[String; 5]> {
         Enc::Ansi => "ANSI",
     };
     let eol = if d.lf { "Unix (LF)" } else { "Windows (CRLF)" };
-    Some([tf!("Стр {}, стлб {}", "Ln {}, Col {}", tw: "第 {} 行，第 {} 欄", line + 1, col + 1), tf!("Символов: {n}", "{n} characters", tw: "{n} 個字元"), format!("{}%", ZOOM.get()), eol.into(), enc.into()])
+    Some([tf!("Стр {}, стлб {}", "Ln {}, Col {}", tw: "第 {} 行，第 {} 欄", it: "Riga {}, Col {}", line + 1, col + 1), tf!("Символов: {n}", "{n} characters", tw: "{n} 個字元", it: "{n} caratteri"), format!("{}%", ZOOM.get()), eol.into(), enc.into()])
 }
 
 fn status_redraw() {
@@ -320,7 +320,7 @@ fn may_discard() -> bool {
     if !modified(edit()) {
         return true;
     }
-    let ask = tf!("Сохранить изменения в «{}»?", "Save changes to '{}'?", tw: "要儲存對「{}」所做的變更嗎？", name(&doc()));
+    let ask = tf!("Сохранить изменения в «{}»?", "Save changes to '{}'?", tw: "要儲存對「{}」所做的變更嗎？", it: "Salvare le modifiche a «{}»?", name(&doc()));
     match msg_box(main_h(), &ask, MB_YESNOCANCEL | MB_ICONQUESTION) {
         IDYES => save(false),
         IDNO => true,
@@ -397,7 +397,7 @@ unsafe extern "system" fn ask_proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                 draw::fill(dc, &r, p.bg);
                 let heading_font = draw::Font::new(theme::ui_face(), 12, 600);
                 let body_font = draw::Font::new(theme::ui_face(), 9, 400);
-                let heading = t!("Файл изменён вне Блокнота", "The file changed outside Notepad", tw: "檔案已在記事本外變更");
+                let heading = t!("Файл изменён вне Блокнота", "The file changed outside Notepad", tw: "檔案已在記事本外變更", it: "File modificato fuori da Blocco note");
                 draw::text(dc, heading, RECT { left: px(20), top: px(18), right: r.right - px(20), bottom: px(44) }, p.text, &heading_font, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS);
                 draw::text(dc, &content, RECT { left: px(20), top: px(52), right: r.right - px(20), bottom: r.bottom - px(64) }, p.dim, &body_font, DT_LEFT | DT_WORDBREAK);
             });
@@ -409,18 +409,18 @@ unsafe extern "system" fn ask_proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
 
 /// The file changed on disk: ask what to do with the open tab.
 fn external_choice(owner: HWND, name: &str) -> Choice {
-    let title = t!("Блокнот", "Notepad", tw: "記事本");
+    let title = t!("Блокнот", "Notepad", tw: "記事本", it: "Blocco note");
     let content = tf!(
         "«{name}» изменён на диске. Загрузить его, сравнить или сохранить в другой файл?",
         "'{name}' changed on disk. Reload it, compare, or save to another file?",
-        tw: "「{name}」已在磁碟上變更。要重新載入、比較，或另存到其他檔案嗎？"
+        tw: "「{name}」已在磁碟上變更。要重新載入、比較，或另存到其他檔案嗎？", it: "«{name}» è cambiato sul disco. Vuoi ricaricarlo, confrontarlo o salvare in un altro file?"
     );
     ASK_TEXT.with_borrow_mut(|c| *c = content);
     let h = window("wintools-ask", title, 540, 210, ask_proc, WS_POPUP | WS_CAPTION | WS_SYSMENU, WS_EX_DLGMODALFRAME);
-    let reload = ctl(h, "BUTTON", t!("Загрузить с диска", "Reload from disk", tw: "從磁碟重新載入"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, IDOK as usize);
-    let compare = ctl(h, "BUTTON", t!("Сравнить", "Compare", tw: "比較"), WS_TABSTOP, 0, ASK_COMPARE as usize);
-    let save_as = ctl(h, "BUTTON", t!("Сохранить как…", "Save as…", tw: "另存新檔…"), WS_TABSTOP, 0, ASK_SAVE_AS as usize);
-    let cancel = ctl(h, "BUTTON", t!("Отмена", "Cancel", tw: "取消"), WS_TABSTOP, 0, IDCANCEL as usize);
+    let reload = ctl(h, "BUTTON", t!("Загрузить с диска", "Reload from disk", tw: "從磁碟重新載入", it: "Ricarica dal disco"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, IDOK as usize);
+    let compare = ctl(h, "BUTTON", t!("Сравнить", "Compare", tw: "比較", it: "Confronta"), WS_TABSTOP, 0, ASK_COMPARE as usize);
+    let save_as = ctl(h, "BUTTON", t!("Сохранить как…", "Save as…", tw: "另存新檔…", it: "Salva con nome…"), WS_TABSTOP, 0, ASK_SAVE_AS as usize);
+    let cancel = ctl(h, "BUTTON", t!("Отмена", "Cancel", tw: "取消", it: "Annulla"), WS_TABSTOP, 0, IDCANCEL as usize);
     set_kind(reload, KIND_ACCENT);
     let (cx, cy) = client(h);
     let (y, bh) = (cy - px(42), px(30));
@@ -462,7 +462,7 @@ fn external_choice(owner: HWND, name: &str) -> Choice {
 /// Puts the file's current bytes into the tab and clears the edited state. true = the tab matches the disk again.
 fn reload(d: &mut Doc, bytes: Vec<u8>) -> bool {
     let Some((s, enc)) = decode(&bytes) else {
-        info(main_h(), &tf!("{}: это не текстовый файл", "{}: not a text file", tw: "{}: 這不是文字檔案", name(d)));
+        info(main_h(), &tf!("{}: это не текстовый файл", "{}: not a text file", tw: "{}: 這不是文字檔案", it: "{}: il file non è di testo", name(d)));
         return false;
     };
     let e = d.edit as HWND;
@@ -552,10 +552,10 @@ unsafe extern "system" fn compare_proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM
 /// Side window with the line diff: `-` lines are only on disk, `+` lines only in Notepad.
 fn compare_view(owner: HWND, file: &str, disk: &str, editor: &str) {
     let Some(lines) = diff(disk, editor) else {
-        info(owner, t!("Файл слишком велик для построчного сравнения.", "The file is too large to compare line by line.", tw: "檔案太大，無法逐行比較。"));
+        info(owner, t!("Файл слишком велик для построчного сравнения.", "The file is too large to compare line by line.", tw: "檔案太大，無法逐行比較。", it: "File troppo grande per il confronto riga per riga."));
         return;
     };
-    let mut body = format!("{}\r\n", t!("- только на диске, + только в Блокноте", "- only on disk, + only in Notepad", tw: "- 僅在磁碟上，+ 僅在記事本中"));
+    let mut body = format!("{}\r\n", t!("- только на диске, + только в Блокноте", "- only on disk, + only in Notepad", tw: "- 僅在磁碟上，+ 僅在記事本中", it: "- solo su disco, + solo in Blocco note"));
     for (kind, line) in &lines {
         let sign = match kind {
             Change::Same => ' ',
@@ -564,14 +564,14 @@ fn compare_view(owner: HWND, file: &str, disk: &str, editor: &str) {
         };
         body.push_str(&format!("{sign} {line}\r\n"));
     }
-    let title = tf!("Сравнение — {file}", "Compare — {file}", tw: "比較 — {file}");
+    let title = tf!("Сравнение — {file}", "Compare — {file}", tw: "比較 — {file}", it: "Confronto — {file}");
     let h = window("wintools-compare", &title, 760, 540, compare_proc, WS_POPUP | WS_CAPTION | WS_SYSMENU, WS_EX_DLGMODALFRAME);
     let e = ctl(h, "RICHEDIT50W", "", WS_VSCROLL | WS_HSCROLL | WS_TABSTOP | (ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL) as u32, WS_EX_CLIENTEDGE, 100);
     send(e, EM_SETTEXTMODE, TM_PLAINTEXT as usize, 0);
     send(e, WM_SETFONT, crate::gui::font("Consolas", 10) as usize, 1);
     crate::theme::colour(e);
     set_text(e, &body);
-    let close = ctl(h, "BUTTON", t!("Закрыть", "Close", tw: "關閉"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, IDOK as usize);
+    let close = ctl(h, "BUTTON", t!("Закрыть", "Close", tw: "關閉", it: "Chiudi"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, IDOK as usize);
     let (cx, cy) = client(h);
     place(e, px(10), px(10), cx - px(20), cy - px(56));
     place(close, cx - px(110), cy - px(40), px(96), px(28));
@@ -619,7 +619,7 @@ fn save(ask: bool) -> bool {
                             let norm = |s: &str| s.replace("\r\n", "\n").replace('\r', "\n");
                             compare_view(main, &name(&d), &norm(&old), &norm(&text(d.edit as HWND)));
                         } else {
-                            info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", tw: "{}: 這不是文字檔案", name(&d)));
+                            info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", tw: "{}: 這不是文字檔案", it: "{}: il file non è di testo", name(&d)));
                         }
                         return false;
                     }
@@ -640,7 +640,7 @@ fn save(ask: bool) -> bool {
     let bytes = match encode(&s, d.enc) {
         Some(b) => b,
         None => {
-            if !confirm(main, t!("Часть символов не помещается в кодировку ANSI. Сохранить в UTF-8?", "Some characters do not fit the ANSI code page. Save as UTF-8?", tw: "部分字元無法以 ANSI 編碼儲存。要改存為 UTF-8 嗎？")) {
+            if !confirm(main, t!("Часть символов не помещается в кодировку ANSI. Сохранить в UTF-8?", "Some characters do not fit the ANSI code page. Save as UTF-8?", tw: "部分字元無法以 ANSI 編碼儲存。要改存為 UTF-8 嗎？", it: "Alcuni caratteri non sono compatibili con la codifica ANSI. Salvare in UTF-8?")) {
                 return false;
             }
             d.enc = Enc::Utf8;
@@ -735,7 +735,7 @@ fn open(p: PathBuf) {
         Err(e) => return info(main, &format!("{}: {e}", p.display())),
     };
     let Some((s, enc)) = decode(&bytes) else {
-        return info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", tw: "{}: 這不是文字檔案", p.display()));
+        return info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", tw: "{}: 這不是文字檔案", it: "{}: il file non è di testo", p.display()));
     };
     let d = doc();
     if d.path.is_some() || modified(d.edit as HWND) || !text(d.edit as HWND).is_empty() {
@@ -778,7 +778,7 @@ fn find_next() -> bool {
 
 fn ask_find() -> bool {
     let last = FIND.with_borrow(|f| f.0.clone());
-    let Some(s) = prompt(main_h(), t!("Найти", "Find", tw: "尋找"), &last) else { return false };
+    let Some(s) = prompt(main_h(), t!("Найти", "Find", tw: "尋找", it: "Trova"), &last) else { return false };
     FIND.with_borrow_mut(|f| f.0 = s);
     true
 }
@@ -788,15 +788,15 @@ fn replace() {
         return;
     }
     let last = FIND.with_borrow(|f| f.1.clone());
-    let Some(with) = prompt(main_h(), t!("Заменить на", "Replace with", tw: "取代為"), &last) else { return };
+    let Some(with) = prompt(main_h(), t!("Заменить на", "Replace with", tw: "取代為", it: "Sostituisci con"), &last) else { return };
     FIND.with_borrow_mut(|f| f.1 = with.clone());
     let e = edit();
     let old = text(e).replace("\r\n", "\n").replace('\r', "\n");
     let (new, n) = replace_all(&old, &FIND.with_borrow(|f| f.0.clone()), &with);
     if n == 0 {
-        return info(main_h(), t!("Не найдено", "Not found", tw: "找不到"));
+        return info(main_h(), t!("Не найдено", "Not found", tw: "找不到", it: "Non trovato"));
     }
-    if confirm(main_h(), &tf!("Заменить совпадений: {n}?", "Replace {n} matches?", tw: "要取代 {n} 個符合項目嗎？")) {
+    if confirm(main_h(), &tf!("Заменить совпадений: {n}?", "Replace {n} matches?", tw: "要取代 {n} 個符合項目嗎？", it: "Sostituire {n} occorrenze?")) {
         // one replacement of everything, so one Ctrl+Z takes it all back
         send(e, EM_SETSEL, 0, -1);
         send(e, EM_REPLACESEL, 1, w(&new).as_ptr() as isize);
@@ -892,12 +892,12 @@ fn command(id: usize) {
         5 => close_all(),
         6 => {
             if ask_find() && !find_next() {
-                info(main_h(), t!("Не найдено", "Not found", tw: "找不到"));
+                info(main_h(), t!("Не найдено", "Not found", tw: "找不到", it: "Non trovato"));
             }
         }
         7 => {
             if !find_next() {
-                info(main_h(), t!("Не найдено", "Not found", tw: "找不到"));
+                info(main_h(), t!("Не найдено", "Not found", tw: "找不到", it: "Non trovato"));
             }
         }
         8 => {
@@ -931,16 +931,16 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
             set_kind(ctl(h, "BUTTON", "+", BS_PUSHBUTTON as u32, 0, 90), KIND_FLAT_STRIP);
             unsafe { SetPropW(h, w("wr-strip").as_ptr(), 1 as HANDLE) };
             menu(h, &[
-                (t!("Файл", "File", tw: "檔案"), &[(1, t!("Новая вкладка\tCtrl+N", "New tab\tCtrl+N", tw: "新增索引標籤\tCtrl+N")), (2, t!("Открыть…\tCtrl+O", "Open…\tCtrl+O", tw: "開啟…\tCtrl+O")), (3, t!("Сохранить\tCtrl+S", "Save\tCtrl+S", tw: "儲存\tCtrl+S")), (4, t!("Сохранить как…", "Save as…", tw: "另存新檔…")), (9, t!("Печать…\tCtrl+P", "Print…\tCtrl+P", tw: "列印…\tCtrl+P")), (0, ""), (10, t!("Закрыть вкладку\tCtrl+W", "Close tab\tCtrl+W", tw: "關閉索引標籤\tCtrl+W")), (5, t!("Выход", "Exit", tw: "結束"))]),
-                (t!("Правка", "Edit", tw: "編輯"), &[(11, t!("Отменить\tCtrl+Z", "Undo\tCtrl+Z", tw: "復原\tCtrl+Z")), (12, t!("Повторить\tCtrl+Y", "Redo\tCtrl+Y", tw: "重做\tCtrl+Y")), (0, ""), (6, t!("Найти…\tCtrl+F", "Find…\tCtrl+F", tw: "尋找…\tCtrl+F")), (7, t!("Найти далее\tF3", "Find next\tF3", tw: "找下一個\tF3")), (13, t!("Заменить…\tCtrl+H", "Replace…\tCtrl+H", tw: "取代…\tCtrl+H")), (8, t!("Выделить всё\tCtrl+A", "Select all\tCtrl+A", tw: "全選\tCtrl+A"))]),
-                (t!("Вид", "View", tw: "檢視"), &[(14, t!("Шрифт…", "Font…", tw: "字型…")), (15, t!("Крупнее\tCtrl++", "Zoom in\tCtrl++", tw: "放大\tCtrl++")), (16, t!("Мельче\tCtrl+-", "Zoom out\tCtrl+-", tw: "縮小\tCtrl+-")), (17, t!("Обычный размер\tCtrl+0", "Reset zoom\tCtrl+0", tw: "重設縮放\tCtrl+0"))]),
+                (t!("Файл", "File", tw: "檔案", it: "File"), &[(1, t!("Новая вкладка\tCtrl+N", "New tab\tCtrl+N", tw: "新增索引標籤\tCtrl+N", it: "Nuova scheda\tCtrl+N")), (2, t!("Открыть…\tCtrl+O", "Open…\tCtrl+O", tw: "開啟…\tCtrl+O", it: "Apri…\tCtrl+O")), (3, t!("Сохранить\tCtrl+S", "Save\tCtrl+S", tw: "儲存\tCtrl+S", it: "Salva\tCtrl+S")), (4, t!("Сохранить как…", "Save as…", tw: "另存新檔…", it: "Salva con nome…")), (9, t!("Печать…\tCtrl+P", "Print…\tCtrl+P", tw: "列印…\tCtrl+P", it: "Stampa…\tCtrl+P")), (0, ""), (10, t!("Закрыть вкладку\tCtrl+W", "Close tab\tCtrl+W", tw: "關閉索引標籤\tCtrl+W", it: "Chiudi scheda\tCtrl+W")), (5, t!("Выход", "Exit", tw: "結束", it: "Esci"))]),
+                (t!("Правка", "Edit", tw: "編輯", it: "Modifica"), &[(11, t!("Отменить\tCtrl+Z", "Undo\tCtrl+Z", tw: "復原\tCtrl+Z", it: "Annulla\tCtrl+Z")), (12, t!("Повторить\tCtrl+Y", "Redo\tCtrl+Y", tw: "重做\tCtrl+Y", it: "Ripeti\tCtrl+Y")), (0, ""), (6, t!("Найти…\tCtrl+F", "Find…\tCtrl+F", tw: "尋找…\tCtrl+F", it: "Trova…\tCtrl+F")), (7, t!("Найти далее\tF3", "Find next\tF3", tw: "找下一個\tF3", it: "Trova successivo\tF3")), (13, t!("Заменить…\tCtrl+H", "Replace…\tCtrl+H", tw: "取代…\tCtrl+H", it: "Sostituisci…\tCtrl+H")), (8, t!("Выделить всё\tCtrl+A", "Select all\tCtrl+A", tw: "全選\tCtrl+A", it: "Seleziona tutto\tCtrl+A"))]),
+                (t!("Вид", "View", tw: "檢視", it: "Visualizza"), &[(14, t!("Шрифт…", "Font…", tw: "字型…", it: "Carattere…")), (15, t!("Крупнее\tCtrl++", "Zoom in\tCtrl++", tw: "放大\tCtrl++", it: "Ingrandisci\tCtrl++")), (16, t!("Мельче\tCtrl+-", "Zoom out\tCtrl+-", tw: "縮小\tCtrl+-", it: "Riduci\tCtrl+-")), (17, t!("Обычный размер\tCtrl+0", "Reset zoom\tCtrl+0", tw: "重設縮放\tCtrl+0", it: "Reimposta zoom\tCtrl+0"))]),
             ]);
             // the menus open from buttons under the tabs, not from a bar above them
             unsafe {
                 BAR.set(GetMenu(h) as isize);
                 SetMenu(h, std::ptr::null_mut());
             }
-            for (i, name) in [t!("Файл", "File", tw: "檔案"), t!("Правка", "Edit", tw: "編輯"), t!("Вид", "View", tw: "檢視")].into_iter().enumerate() {
+            for (i, name) in [t!("Файл", "File", tw: "檔案", it: "File"), t!("Правка", "Edit", tw: "編輯", it: "Modifica"), t!("Вид", "View", tw: "檢視", it: "Visualizza")].into_iter().enumerate() {
                 set_kind(ctl(h, "BUTTON", name, BS_PUSHBUTTON as u32, 0, MENUS + i), KIND_FLAT);
             }
             unsafe { DragAcceptFiles(h, 1) };

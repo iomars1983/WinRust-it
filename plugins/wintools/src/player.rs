@@ -431,7 +431,7 @@ fn open(h: HWND, p: PathBuf) {
         unsafe { InvalidateRect(SCREEN_HWND.get() as HWND, std::ptr::null(), 0) };
     }
     load_subs(h, &p.with_extension("srt"));
-    set_text(h, &format!("{} — {}", p.file_name().unwrap_or_default().to_string_lossy(), t!("Плеер", "Player", tw: "媒體播放器")));
+    set_text(h, &format!("{} — {}", p.file_name().unwrap_or_default().to_string_lossy(), t!("Плеер", "Player", tw: "媒體播放器", it: "Lettore multimediale")));
     WAIT.set(1);
 }
 
@@ -467,7 +467,7 @@ fn open_all(h: HWND, mut files: Vec<PathBuf>) {
         files = read_text(&files[0]).map(|t| m3u(&t, &dir)).unwrap_or_default();
         files.retain(|f| is_media(f));
         if files.is_empty() {
-            return info(h, t!("В списке нет файлов", "The list has no files", tw: "播放清單中沒有檔案"));
+            return info(h, t!("В списке нет файлов", "The list has no files", tw: "播放清單中沒有檔案", it: "L’elenco non contiene file"));
         }
     } else if files.len() < 2 {
         set_list(vec![]);
@@ -685,7 +685,7 @@ fn tick(h: HWND) {
             WAIT.set(WAIT.get() + 1);
             if WAIT.get() > 20 {
                 WAIT.set(0);
-                info(h, &tf!("Не получается воспроизвести этот файл (нет кодека?)", "This file cannot be played (missing codec?)", tw: "無法播放此檔案 (是否缺少轉碼器？)"));
+                info(h, &tf!("Не получается воспроизвести этот файл (нет кодека?)", "This file cannot be played (missing codec?)", tw: "無法播放此檔案 (是否缺少轉碼器？)", it: "Impossibile riprodurre questo file (codec mancante?)"));
             }
         }
     } else if len > 0 && pos >= len - TICKS / 4 && state(&p) == MFP_MEDIAPLAYER_STATE_STOPPED {
@@ -764,10 +764,10 @@ fn hit(g: &Geom, x: i32, y: i32) -> Part {
 /// The drop-downs of the top bar; drawn by theme.rs like the old native menu items.
 fn make_menus() {
     let defs: Vec<(String, Vec<(usize, String)>)> = vec![
-        (t!("Файл", "File", tw: "檔案").to_string(), vec![(3, t!("Открыть…\tCtrl+O", "Open…\tCtrl+O", tw: "開啟…\tCtrl+O").to_string()), (20, t!("Сохранить список…", "Save playlist…", tw: "儲存播放清單…").to_string())]),
-        (t!("Вид", "View", tw: "檢視").to_string(), vec![(21, t!("Во весь экран\tF11", "Full screen\tF11", tw: "全螢幕\tF11").to_string()), (22, t!("Список воспроизведения\tL", "Playlist\tL", tw: "播放清單\tL").to_string())]),
-        (t!("Скорость", "Speed", tw: "速度").to_string(), vec![(30, "0.5×".to_string()), (31, "0.75×".to_string()), (32, "1×".to_string()), (33, "1.25×".to_string()), (34, "1.5×".to_string()), (35, "2×".to_string())]),
-        (t!("Субтитры", "Subtitles", tw: "字幕").to_string(), vec![(23, t!("Загрузить .srt…", "Load .srt…", tw: "載入 .srt…").to_string()), (24, t!("Выключить", "Off", tw: "關閉").to_string())]),
+        (t!("Файл", "File", tw: "檔案", it: "File").to_string(), vec![(3, t!("Открыть…\tCtrl+O", "Open…\tCtrl+O", tw: "開啟…\tCtrl+O", it: "Apri…\tCtrl+O").to_string()), (20, t!("Сохранить список…", "Save playlist…", tw: "儲存播放清單…", it: "Salva playlist…").to_string())]),
+        (t!("Вид", "View", tw: "檢視", it: "Visualizza").to_string(), vec![(21, t!("Во весь экран\tF11", "Full screen\tF11", tw: "全螢幕\tF11", it: "Schermo intero\tF11").to_string()), (22, t!("Список воспроизведения\tL", "Playlist\tL", tw: "播放清單\tL", it: "Playlist\tL").to_string())]),
+        (t!("Скорость", "Speed", tw: "速度", it: "Velocità").to_string(), vec![(30, "0.5×".to_string()), (31, "0.75×".to_string()), (32, "1×".to_string()), (33, "1.25×".to_string()), (34, "1.5×".to_string()), (35, "2×".to_string())]),
+        (t!("Субтитры", "Subtitles", tw: "字幕", it: "Sottotitoli").to_string(), vec![(23, t!("Загрузить .srt…", "Load .srt…", tw: "載入 .srt…", it: "Carica .srt…").to_string()), (24, t!("Выключить", "Off", tw: "關閉", it: "Disattiva").to_string())]),
     ];
     unsafe {
         for (title, sub) in defs {
@@ -860,8 +860,8 @@ fn paint_screen(dc: HDC, rc: RECT) {
             let ty = (tr.top + tr.bottom) as f32 / 2.0;
             g::poly(dc, &[(tx - s * 0.32, ty - s * 0.46), (tx - s * 0.32, ty + s * 0.46), (tx + s * 0.50, ty)], c.accent, px(2) as f32);
             (
-                t!("Откройте медиафайл", "Open a media file", ja: "メディアファイルを開く", pt: "Abra um arquivo de mídia", zh: "打开媒体文件", es: "Abre un archivo multimedia", de: "Mediendatei öffnen", fr: "Ouvrir un fichier multimédia", tr: "Bir medya dosyası aç", tw: "開啟媒體檔案").to_string(),
-                t!("…или перетащите его сюда", "or drop it here", ja: "またはここへドロップ", pt: "ou solte-o aqui", zh: "或将其拖放到这里", es: "o suéltalo aquí", de: "oder hierher ziehen", fr: "ou déposez-le ici", tr: "veya buraya bırakın", tw: "或將它拖放到這裡").to_string(),
+                t!("Откройте медиафайл", "Open a media file", ja: "メディアファイルを開く", pt: "Abra um arquivo de mídia", zh: "打开媒体文件", es: "Abre un archivo multimedia", de: "Mediendatei öffnen", fr: "Ouvrir un fichier multimédia", tr: "Bir medya dosyası aç", tw: "開啟媒體檔案", it: "Apri un file multimediale").to_string(),
+                t!("…или перетащите его сюда", "or drop it here", ja: "またはここへドロップ", pt: "ou solte-o aqui", zh: "或将其拖放到这里", es: "o suéltalo aquí", de: "oder hierher ziehen", fr: "ou déposez-le ici", tr: "veya buraya bırakın", tw: "或將它拖放到這裡", it: "o trascinalo qui").to_string(),
             )
         }
         ScreenKind::Audio(name, line) => {
@@ -901,12 +901,12 @@ fn paint_playlist(dc: HDC, g: &Geom) {
     g::panel(dc, g.playlist, surface, Some(c.line), rad);
     let hdr = r(g.playlist.left + px(14), g.playlist.top + px(9), g.playlist.right - px(14), g.playlist.top + px(39));
     let count = LIST.with_borrow(Vec::len);
-    label(dc, t!("Список", "Playlist", ja: "プレイリスト", pt: "Lista", zh: "播放列表", es: "Lista", de: "Wiedergabeliste", fr: "Liste de lecture", tr: "Oynatma listesi", tw: "播放清單"), hdr, c.text, 9, 600, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    label(dc, t!("Список", "Playlist", ja: "プレイリスト", pt: "Lista", zh: "播放列表", es: "Lista", de: "Wiedergabeliste", fr: "Liste de lecture", tr: "Oynatma listesi", tw: "播放清單", it: "Playlist"), hdr, c.text, 9, 600, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     label(dc, &count.to_string(), hdr, c.dim, 9, 400, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     draw::fill(dc, &r(g.playlist.left + px(12), g.playlist.top + px(39), g.playlist.right - px(12), g.playlist.top + px(40)), c.line);
     let top = g.playlist.top + px(45);
     if count == 0 {
-        label(dc, t!("Нет файлов", "No tracks", ja: "曲がありません", pt: "Nenhuma faixa", zh: "没有曲目", es: "Sin pistas", de: "Keine Titel", fr: "Aucune piste", tr: "Parça yok", tw: "沒有曲目"), r(g.playlist.left, top, g.playlist.right, top + px(48)), c.dim, 9, 400, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        label(dc, t!("Нет файлов", "No tracks", ja: "曲がありません", pt: "Nenhuma faixa", zh: "没有曲目", es: "Sin pistas", de: "Keine Titel", fr: "Aucune piste", tr: "Parça yok", tw: "沒有曲目", it: "Nessuna traccia"), r(g.playlist.left, top, g.playlist.right, top + px(48)), c.dim, 9, 400, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         return;
     }
     let cur = FILE.with_borrow(|f| f.as_ref().and_then(|f| LIST.with_borrow(|l| l.iter().position(|x| x == f))));
@@ -1088,7 +1088,7 @@ fn paint_main(dc: HDC, rc: RECT) {
     let border = if hot_open || press_open { mix(c.line, c.accent, 0.55) } else { c.line };
     g::panel(dc, g.open_btn, back, Some(border), kn(px(11)));
     folder_icon(dc, r(g.open_btn.left + px(10), g.open_btn.top, g.open_btn.left + px(32), g.open_btn.bottom), c.text);
-    label(dc, t!("Открыть…", "Open…", ja: "開く…", pt: "Abrir…", zh: "打开…", es: "Abrir…", de: "Öffnen…", fr: "Ouvrir…", tr: "Aç…", tw: "開啟…"), r(g.open_btn.left + px(34), g.open_btn.top, g.open_btn.right - px(8), g.open_btn.bottom), c.text, 9, 400, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    label(dc, t!("Открыть…", "Open…", ja: "開く…", pt: "Abrir…", zh: "打开…", es: "Abrir…", de: "Öffnen…", fr: "Ouvrir…", tr: "Aç…", tw: "開啟…", it: "Apri…"), r(g.open_btn.left + px(34), g.open_btn.top, g.open_btn.right - px(8), g.open_btn.bottom), c.text, 9, 400, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
     // ---- previous / next ----
     for (part, rect, dir) in [(Part::Prev, g.prev_btn, -1.0f32), (Part::Next, g.next_btn, 1.0f32)] {
@@ -1338,7 +1338,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
                 if let Some(p) = open_file(h, "*.srt|*.srt|") {
                     load_subs(h, &p);
                     if SUBS.with_borrow(Vec::is_empty) {
-                        info(h, t!("В файле нет субтитров", "No subtitles in that file", tw: "該檔案中沒有字幕"));
+                        info(h, t!("В файле нет субтитров", "No subtitles in that file", tw: "該檔案中沒有字幕", it: "Nessun sottotitolo nel file"));
                     }
                 }
             }
@@ -1385,7 +1385,7 @@ pub fn run(path: Option<PathBuf>) {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
     }
     g::start();
-    let h = window("wintools-player", t!("Плеер", "Player", tw: "媒體播放器"), 900, 580, proc, MAIN, 0);
+    let h = window("wintools-player", t!("Плеер", "Player", tw: "媒體播放器", it: "Lettore multimediale"), 900, 580, proc, MAIN, 0);
     if let Some(p) = path {
         open_all(h, vec![p]);
     }

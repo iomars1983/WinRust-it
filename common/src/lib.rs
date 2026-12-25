@@ -1,7 +1,7 @@
 //! Code shared by the WinRust programs: the language switch (`t!`, `tf!`, `lang!`, `en!`), the NTFS MFT reader, Win+D.
 //! Use it with `#[macro_use] extern crate winrust_common;` at the crate root.
 //!
-//! The language of %ProgramData%\WinRust\lang.txt ("en", "ru", "ja", "pt" or "zh", written by the language list in the
+//! The language of %ProgramData%\WinRust\lang.txt (see Lang::ALL, written by the language list in the
 //! installer and in rust-settings); until one is picked, the Windows display language (English if untranslated).
 //! Every program follows a switch live: the file is read again at most once a second, and the switch broadcasts the
 //! "style changed" message (`style::msg()`, which makes windows repaint and re-read it at once).
@@ -127,9 +127,16 @@ pub enum Lang {
     Tr,
     ZhTw,
     Ko,
+    It,
 }
 
 impl Lang {
+    /// Display order shared by the installer, the bar and Settings. Keep the existing language IDs stable.
+    pub const ALL: [Lang; 13] = [
+        Lang::En, Lang::Ru, Lang::Ja, Lang::Pt, Lang::Zh, Lang::Cs, Lang::Es,
+        Lang::De, Lang::Fr, Lang::Tr, Lang::ZhTw, Lang::Ko, Lang::It,
+    ];
+
     /// The name of the language in itself (for the switch button).
     pub fn name(self) -> &'static str {
         match self {
@@ -145,6 +152,7 @@ impl Lang {
             Lang::De => "Deutsch",
             Lang::Es => "Español",
             Lang::Ko => "한국어",
+            Lang::It => "Italiano",
         }
     }
     /// The language after this one: the switch button goes round them.
@@ -161,11 +169,12 @@ impl Lang {
             Lang::Fr => Lang::Tr,
             Lang::Tr => Lang::ZhTw,
             Lang::ZhTw => Lang::Ko,
-            Lang::Ko => Lang::En,
+            Lang::Ko => Lang::It,
+            Lang::It => Lang::En,
         }
     }
     fn code(self) -> &'static str {
-        ["en", "ru", "ja", "pt", "zh", "cs", "es", "de", "fr", "tr", "zh-TW", "ko"][self as usize]
+        ["en", "ru", "ja", "pt", "zh", "cs", "es", "de", "fr", "tr", "zh-TW", "ko", "it"][self as usize]
     }
     /// The language of a code or a lang.txt line (`en`, `ru`, `ja`, `pt`, `zh`; `zh-CN` and `zh_CN` work too).
     pub fn parse(s: &str) -> Lang {
@@ -184,6 +193,7 @@ impl Lang {
             Some("de") => Lang::De,
             Some("es") => Lang::Es,
             Some("ko") => Lang::Ko,
+            Some("it") => Lang::It,
             _ => Lang::En,
         }
     }
@@ -214,6 +224,7 @@ pub fn lang() -> Lang {
         9 => Lang::Tr,
         10 => Lang::ZhTw,
         11 => Lang::Ko,
+        12 => Lang::It,
         _ => {
             let l = file().and_then(|f| std::fs::read_to_string(f).ok()).map_or_else(system_lang, |s| Lang::parse(&s));
             LANG.store(l as u8, Relaxed);
@@ -243,6 +254,7 @@ fn lang_of_langid(id: u16) -> Lang {
         0x07 => Lang::De,
         0x0A => Lang::Es,
         0x12 => Lang::Ko,
+        0x10 => Lang::It,
         _ => Lang::En,
     }
 }
@@ -271,6 +283,8 @@ fn langid_maps_to_ui_language() {
     assert_eq!(lang_of_langid(0x0404), Lang::ZhTw); // zh-TW
     assert_eq!(lang_of_langid(0x0C04), Lang::ZhTw); // zh-HK
     assert_eq!(lang_of_langid(0x0412), Lang::Ko); // ko-KR
+    assert_eq!(lang_of_langid(0x0410), Lang::It); // it-IT
+    assert_eq!(lang_of_langid(0x0810), Lang::It); // it-CH
 }
 
 fn now_ms() -> u64 {
@@ -395,6 +409,7 @@ macro_rules! __lang {
     (cs) => { $crate::Lang::Cs };
     (tw) => { $crate::Lang::ZhTw };
     (ko) => { $crate::Lang::Ko };
+    (it) => { $crate::Lang::It };
     (tr) => { $crate::Lang::Tr };
     (fr) => { $crate::Lang::Fr };
     (de) => { $crate::Lang::De };
@@ -424,7 +439,16 @@ mod tests {
         assert_eq!(Lang::Fr.next(), Lang::Tr);
         assert_eq!(Lang::Tr.next(), Lang::ZhTw);
         assert_eq!(Lang::ZhTw.next(), Lang::Ko);
-        assert_eq!(Lang::Ko.next(), Lang::En);
+        assert_eq!(Lang::Ko.next(), Lang::It);
+        assert_eq!(Lang::It.next(), Lang::En);
+        assert_eq!(Lang::parse("\u{feff}IT_it\r\n"), Lang::It);
+        assert_eq!(Lang::parse("it-CH"), Lang::It);
+        assert_eq!(Lang::It.name(), "Italiano");
+        for (i, l) in Lang::ALL.iter().copied().enumerate() {
+            assert_eq!(l as usize, i);
+            assert_eq!(Lang::parse(l.code()), l);
+            assert_eq!(l.next(), Lang::ALL[(i + 1) % Lang::ALL.len()]);
+        }
         assert_eq!(Lang::parse("ko-KR"), Lang::Ko);
         assert_eq!(Lang::parse("zh-TW"), Lang::ZhTw);
         assert_eq!(Lang::parse("tr"), Lang::Tr);

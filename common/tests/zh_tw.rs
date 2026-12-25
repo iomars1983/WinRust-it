@@ -28,6 +28,9 @@ fn isolated_switch() {
         ("\u{feff}zh-TW\r\n", Lang::ZhTw, "開啟檔案搜尋"),
         ("zh_CN", Lang::Zh, "打开文件搜索"),
         ("zh-Hant", Lang::ZhTw, "開啟檔案搜尋"),
+        ("\u{feff}IT_it\r\n", Lang::It, "Apri la ricerca"),
+        ("it-CH", Lang::It, "Apri la ricerca"),
+        ("it", Lang::It, "Apri la ricerca"),
         ("invalid", Lang::En, "Open search"),
     ] {
         fs::write(root.join("WinRust/lang.txt"), tag).unwrap();
@@ -35,8 +38,18 @@ fn isolated_switch() {
         assert_eq!(lang(), want);
         assert_eq!(Action::SearchOpen.label(), label);
         assert_eq!(Action::SearchOpen.id(), "search.open");
-        assert_eq!(tables::start_name("WinRust Notepad"), if want == Lang::ZhTw { "WinRust 記事本" } else { "WinRust Notepad" });
+        let notepad = match want {
+            Lang::ZhTw => "WinRust 記事本",
+            Lang::It => "WinRust Blocco note",
+            _ => "WinRust Notepad",
+        };
+        assert_eq!(tables::start_name("WinRust Notepad"), notepad);
         assert_eq!(tables::start_name("My Notepad"), "My Notepad");
+        if want == Lang::It {
+            assert_eq!(tables::extra("Notepad", "Notepad"), "Blocco note");
+            assert_eq!(tables::extra("File search", "File search"), "Ricerca file");
+            assert_eq!(tables::extra("Unknown", "Fallback"), "Fallback");
+        }
         if want == Lang::ZhTw {
             assert_eq!(tables::extra("Notepad", "Notepad"), "記事本");
             assert_eq!(tables::extra("WinRust Notepad", "WinRust Notepad"), "WinRust 記事本");
