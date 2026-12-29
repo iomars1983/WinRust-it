@@ -2,6 +2,8 @@
 
 <h1 align="center">WinRust</h1>
 
+<p align="center"><a href="README.it.md">Italiano · Windows x64</a></p>
+
 <p align="center"><b>Windows без лишнего.</b><br>Панель задач, Проводник, поиск файлов и диспетчер задач, переписанные на Rust: нативно, компактно и быстро.</p>
 
 <p align="center">

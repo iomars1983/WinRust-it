@@ -2,6 +2,8 @@
 
 <h1 align="center">WinRust</h1>
 
+<p align="center"><a href="README.it.md">Italiano · Windows x64</a></p>
+
 <p align="center"><b>Windows を、もっと速く、もっと軽く。</b><br>タスク バー、エクスプローラー、ファイル検索、タスク マネージャーを Rust で再構築。ネイティブで小さく、速い。</p>
 
 <p align="center">

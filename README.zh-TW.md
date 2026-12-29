@@ -2,6 +2,8 @@
 
 <h1 align="center">WinRust</h1>
 
+<p align="center"><a href="README.it.md">Italiano · Windows x64</a></p>
+
 <p align="center"><b>讓 Windows 更精簡，告別臃腫。</b><br>以 Rust 重寫工作列、檔案總管、檔案搜尋與工作管理員：原生、輕巧又快速。</p>
 
 <p align="center">

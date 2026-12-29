@@ -2,6 +2,8 @@
 
 <h1 align="center">WinRust</h1>
 
+<p align="center"><a href="README.it.md">Italiano · Windows x64</a></p>
+
 <p align="center"><b>Gereksiz yüklerden arınmış Windows.</b><br>Görev çubuğu, Dosya Gezgini, dosya arama ve Görev Yöneticisi Rust ile yeniden yazıldı. Windows’ta doğrudan çalışan küçük ve hızlı araçlar.</p>
 
 <p align="center">

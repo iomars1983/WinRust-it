@@ -1,6 +1,18 @@
 <p align="center"><img src="assets/logo.svg" alt="WinRust" width="120"></p>
 
-<h1 align="center">WinRust</h1>
+<h1 align="center">WinRust in italiano</h1>
+
+<p align="center"><b><a href="https://github.com/iomars1983/WinRust-it/raw/17e6bc6f70c101ba46ced38975f162f6a82a813a/dist/WinRust-0.8.8-IT-x64.7z">Scarica WinRust 0.8.8 in italiano per Windows x64 (.7z)</a></b><br>
+<a href="README.it.md">Guida e verifica SHA-256</a> · <a href="https://github.com/iomars1983/WinRust-it/tree/0bc2587b5a4de3acc76392af12f11dd178bb6790">Sorgenti 0.8.8</a> · <a href="https://github.com/iomars1983/WinRust-it/tree/39521827b2034e1e0c92864ddb70ea6bd8033d28">Sorgenti 0.8.9</a></p>
+
+> [!IMPORTANT]
+> Questa è un’edizione indipendente di [WinRust](https://github.com/HuhDept/WinRust). L’archivio contiene **WinRust.exe 0.8.8** per Windows 10 e 11 x64. Estrailo e scegli **Italiano** dal menu in alto a destra. L’eseguibile richiede i privilegi di amministratore ed è privo di firma digitale. Provalo prima in una macchina virtuale.
+>
+> Il ramo `main` contiene la traduzione per la **0.8.9**. I link di download nella documentazione inglese qui sotto rimandano invece alle versioni del progetto originale.
+
+---
+
+## WinRust · Upstream documentation
 
 <p align="center"><b>Your Windows, minus the bloat.</b><br>The taskbar, File Explorer, file search and Task Manager rebuilt in Rust: native, tiny and fast.</p>
 

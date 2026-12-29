@@ -2,6 +2,8 @@
 
 <h1 align="center">WinRust</h1>
 
+<p align="center"><a href="README.it.md">Italiano · Windows x64</a></p>
+
 <p align="center"><b>你的 Windows，去掉臃肿。</b><br>用 Rust 重写任务栏、文件资源管理器、文件搜索和任务管理器：原生、轻巧、快速。</p>
 
 <p align="center">
